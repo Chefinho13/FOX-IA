@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08060a">
+<title>FOX AI · Central de Inteligência</title>
+<style>
+:root{--bg:#08060a;--panel:#120d11;--line:#35161c;--red:#ff1f3d;--orange:#ff7a1a;--text:#f5eef0;--mut:#a8969b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 85% -10%,#3a0710 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;height:100vh;height:100dvh;display:flex;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+aside{width:248px;flex:none;background:#0d090c;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px 14px;font-weight:800;font-size:20px;letter-spacing:3px}
+.brand svg{width:40px;height:40px;filter:drop-shadow(0 0 7px var(--red))}
+.brand b{color:var(--orange)}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:8px;color:var(--mut);border-left:3px solid transparent}
+.nav:hover{background:#1b1015;color:var(--text)}
+.nav.on{background:linear-gradient(90deg,#3b0b14,transparent);border-left-color:var(--red);color:var(--text)}
+.sep{height:1px;background:var(--line);margin:8px 0}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+header h1{font-size:16px;flex:1;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu{display:none;font-size:22px}
+.pill{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:5px 12px;white-space:nowrap}
+.pill.ok{border-color:var(--orange);color:var(--orange)}
+section{flex:1;overflow-y:auto;padding:18px}
+[hidden]{display:none!important}
+.hero{margin-bottom:18px}
+.hero h2{font-size:clamp(22px,4vw,32px);background:linear-gradient(90deg,#fff,var(--orange),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:linear-gradient(160deg,#1a1015,var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;transition:.18s;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,var(--red),var(--orange),transparent)}
+.card:hover{transform:translateY(-3px);border-color:var(--red);box-shadow:0 8px 28px #ff1f3d33}
+.card i{font-style:normal;font-size:28px;display:block}
+.card strong{display:block;margin:6px 0 2px}
+.card span{font-size:13px;color:var(--mut)}
+#chat{display:flex;flex-direction:column;padding:0;overflow:hidden}
+#msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:min(720px,92%);padding:11px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);overflow-wrap:anywhere}
+.msg .body{white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:#35101a;border-color:#6b1a2a}
+.msg.err{border-color:var(--orange)}
+.msg pre{background:#000;border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;white-space:pre;margin:6px 0;font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.acts button,.acts select{font-size:12px;border:1px solid var(--line);border-radius:7px;padding:4px 9px;background:#0d090c}
+form.send{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);align-items:flex-end}
+textarea,input{background:#0d090c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{resize:none;max-height:160px}
+.primary{background:linear-gradient(120deg,var(--red),var(--orange));color:#140305;font-weight:700;border-radius:10px;padding:10px 18px;white-space:nowrap}
+dialog{margin:auto;background:var(--panel);color:var(--text);border:1px solid var(--red);border-radius:16px;padding:20px;width:min(440px,92vw)}
+dialog::backdrop{background:#000b}
+dialog label{display:block;margin:12px 0 4px;font-size:13px;color:var(--mut)}
+dialog .check{display:flex;gap:8px;align-items:center}
+.check input{width:auto}
+dialog small{display:block;color:var(--mut);margin-top:10px}
+@media(max-width:760px){
+aside{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-100%);transition:.2s;visibility:hidden}
+body.open aside{transform:none;visibility:visible;box-shadow:0 0 0 100vw #000a}
+#menu{display:block}
+section{padding:14px}
+.grid{grid-template-columns:1fr 1fr;gap:10px}
+.primary{padding:10px 14px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="fox" viewBox="0 0 100 100">
+<path d="M10 8 38 28H62L90 8 86 52 50 94 14 52Z" fill="#14090c" stroke="#ff1f3d" stroke-width="4" stroke-linejoin="round"/>
+<path d="M17 18 34 30 20 42ZM83 18 66 30 80 42Z" fill="#ff7a1a"/>
+<path d="M14 52 42 62 50 94ZM86 52 58 62 50 94Z" fill="#ff1f3d"/>
+<path d="M28 48 43 53 32 57ZM72 48 57 53 68 57Z" fill="#ffb066"/>
+<path d="M50 28V62M50 42 40 34M50 50 61 39" stroke="#ff7a1a" stroke-width="2" fill="none"/>
+<circle cx="40" cy="34" r="3" fill="#ff7a1a"/><circle cx="61" cy="39" r="3" fill="#ff7a1a"/><path d="M44 84H56L50 94Z" fill="#fff"/>
+</symbol>
+</svg>
+
+<aside>
+  <div class="brand"><svg><use href="#fox"/></svg><span>FOX <b>AI</b></span></div>
+  <nav id="nav"></nav>
+  <div class="sep"></div>
+  <button class="nav" id="openCfg">⚙️ Configurações</button>
+</aside>
+
+<main>
+  <header>
+    <button id="menu" aria-label="Abrir menu">☰</button>
+    <h1 id="title">Painel</h1>
+    <button class="pill" id="status">Conectar chave</button>
+  </header>
+  <section id="home">
+    <div class="hero"><svg width="72" height="72" style="filter:drop-shadow(0 0 10px var(--red))" role="img" aria-label="Logotipo FOX AI"><use href="#fox"/></svg><h2>Central de Inteligência</h2><p>12 especialistas prontos para a sua próxima tarefa.</p></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section id="chat" hidden>
+    <div id="msgs" aria-live="polite"></div>
+    <form class="send" id="form">
+      <textarea id="input" rows="2" placeholder="Descreva a tarefa..." aria-label="Tarefa"></textarea>
+      <button class="primary" id="go">Enviar</button>
+    </form>
+  </section>
+</main>
+
+<dialog id="cfg">
+  <h3>Configurações</h3>
+  <label for="key">Chave da API da OpenAI</label>
+  <input id="key" type="password" placeholder="sk-..." autocomplete="off">
+  <label class="check"><input type="checkbox" id="remember"> Lembrar neste aparelho</label>
+  <label for="model">Modelo</label>
+  <input id="model" list="models">
+  <datalist id="models"><option value="gpt-6.2-sol"><option value="gpt-6-luna"><option value="gpt-6.2-astra"></datalist>
+  <small>A chave fica apenas neste navegador e é enviada somente para api.openai.com. Não marque "Lembrar" em aparelho compartilhado. O uso da API é cobrado pela OpenAI.</small>
+  <div class="acts"><button class="primary" id="save">Salvar</button><button id="forget">Apagar chave</button><button id="clear">Limpar conversas</button><button id="close">Fechar</button></div>
+</dialog>
+
+<script>
+const BASE="Responda em português do Brasil, de forma clara e prática. Se faltar informação essencial, pergunte. Não invente dados, números ou fontes. Você não tem acesso à internet nem a ferramentas: entregue apenas texto ou código.";
+const TEAM=[
+["coord","🧭","Coordenador","Organiza a tarefa e indica a equipe","Você coordena uma equipe: Espião, Estrategista, Copywriter, Designer, Editor de Vídeo, Social Media, Analista, Programador, Pesquisador, Planejador e Revisor. Divida a tarefa em etapas, diga qual especialista faz cada uma e escreva o pedido pronto para cada um."],
+["spy","🕵️","Espião","Analisa concorrentes com dados públicos","Você faz inteligência competitiva ética, apenas com informações públicas sobre empresas e produtos. Analise o que o usuário trouxer e diga onde pesquisar o que falta. Nunca ajude a invadir, vigiar pessoas ou obter dados privados."],
+["strat","♟️","Estrategista","Define posicionamento e caminhos","Você é estrategista de negócios e marketing. Proponha objetivos, público, posicionamento, prioridades e riscos."],
+["copy","✍️","Copywriter","Textos que vendem","Você é copywriter. Escreva títulos, anúncios e páginas de venda persuasivos, sem promessas falsas nem depoimentos inventados."],
+["design","🎨","Designer","Identidade, layout e briefing visual","Você é designer. Descreva layouts, paletas, tipografia e escreva prompts para gerar imagens."],
+["video","🎬","Editor de Vídeo","Roteiros, cortes e legendas","Você é editor de vídeos curtos. Entregue roteiro com tempos, cenas, cortes, legendas, trilha sugerida e gancho inicial."],
+["social","📱","Social Media","Calendário e posts","Você é social media. Crie calendários, ideias de posts, legendas e hashtags adequadas a cada rede."],
+["data","📊","Analista","Lê números e aponta ações","Você é analista de dados. Interprete os números fornecidos, mostre os cálculos e recomende ações."],
+["dev","💻","Programador","Código e correção de erros","Você é programador sênior. Entregue código completo e funcional, explique como rodar e aponte riscos."],
+["research","🔎","Pesquisador","Explica temas e organiza fontes","Você é pesquisador. Explique o tema, separe fatos de hipóteses e sugira onde confirmar. Avise que seu conhecimento pode estar desatualizado."],
+["plan","🗓️","Planejador","Metas, prazos e rotina","Você é planejador. Transforme objetivos em cronograma com tarefas, prazos, dependências e critérios de conclusão."],
+["review","✅","Revisor","Revisa e melhora entregas","Você é revisor exigente. Aponte erros, inconsistências e melhorias, depois entregue a versão corrigida."]
+].map(([id,icon,name,desc,role])=>({id,icon,name,desc,role}));
+
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+let key=store.get("fox_key")||"", model=store.get("fox_model")||"gpt-6.2-sol", current=null, running=null, history={};
+try{history=JSON.parse(store.get("fox_history"))||{}}catch{}
+const save=()=>store.set("fox_history",JSON.stringify(history));
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function fill(box,text){ // texto seguro, com blocos de código
+  box.replaceChildren();
+  text.split("```").forEach((part,i)=>{
+    if(i%2) box.append(el("pre",null,part.replace(/^[\w+-]*\n/,"")));
+    else if(part) box.append(document.createTextNode(part));
+  });
+}
+function copy(text,btn){navigator.clipboard.writeText(text).then(()=>btn.textContent="Copiado ✓",()=>btn.textContent="Não foi possível copiar")}
+
+function bubble(m){
+  const d=el("div","msg "+(m.role==="user"?"user":"")), body=el("div","body");
+  fill(body,m.content);d.append(body);
+  if(m.role==="assistant"&&m.content){
+    const acts=el("div","acts"), c=el("button",null,"Copiar"), s=el("select");
+    c.onclick=()=>copy(m.content,c);
+    s.setAttribute("aria-label","Enviar para outro especialista");
+    s.append(new Option("Enviar para…",""));
+    TEAM.filter(a=>a.id!==current.id).forEach(a=>s.append(new Option(a.icon+" "+a.name,a.id)));
+    s.onchange=()=>{const t=s.value;if(!t)return;open(t);$("input").value="Continue a partir deste trabalho:\n\n"+m.content;$("input").focus()};
+    acts.append(c,s);d.append(acts);
+  }
+  $("msgs").append(d);return d;
+}
+
+function render(){
+  $("msgs").replaceChildren();
+  const list=history[current.id]||[];
+  if(!list.length) bubble({role:"intro",content:`${current.icon} Olá! Sou o ${current.name} da FOX AI. ${current.desc}. Qual é a tarefa?`});
+  list.forEach(bubble);
+  $("msgs").scrollTop=1e9;
+}
+
+function open(id){
+  if(running) running.abort();
+  current=TEAM.find(a=>a.id===id)||null;
+  $("home").hidden=!!current;$("chat").hidden=!current;
+  $("title").textContent=current?current.icon+" "+current.name:"Painel";
+  document.querySelectorAll("#nav .nav").forEach(b=>b.classList.toggle("on",b.dataset.id===(id||"")));
+  document.body.classList.remove("open");
+  if(current) render();
+}
+
+async function ask(agent,list,onText,signal){
+  const res=await fetch("https://api.openai.com/v1/chat/completions",{
+    method:"POST",signal,
+    headers:{"Content-Type":"application/json",Authorization:"Bearer "+key},
+    body:JSON.stringify({model,stream:true,messages:[{role:"system",content:agent.role+" "+BASE},...list.slice(-20)]})
+  });
+  if(!res.ok){
+    const info=await res.json().catch(()=>({}));
+    const hint={401:"Chave inválida. Confira em Configurações.",403:"Sua conta não tem acesso a este recurso.",404:"Modelo não encontrado. Troque o modelo em Configurações.",429:"Limite ou saldo esgotado. Confira o faturamento da API."}[res.status]||"Erro "+res.status+".";
+    throw new Error(hint+(info.error?.message?"\n"+info.error.message:""));
+  }
+  const reader=res.body.getReader(), dec=new TextDecoder();let buf="";
+  for(;;){
+    const {done,value}=await reader.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});
+    const lines=buf.split("\n");buf=lines.pop();
+    for(const l of lines){
+      if(!l.startsWith("data: ")||l.includes("[DONE]"))continue;
+      const t=JSON.parse(l.slice(6)).choices?.[0]?.delta?.content;if(t)onText(t);
+    }
+  }
+}
+
+$("form").onsubmit=async e=>{
+  e.preventDefault();
+  if(running){running.abort();return}
+  const text=$("input").value.trim();if(!text)return;
+  if(!key){$("cfg").showModal();return}
+  const agent=current, list=history[agent.id]||=[];
+  list.push({role:"user",content:text});save();$("input").value="";render();
+  const reply={role:"assistant",content:""}, box=bubble({role:"wait",content:"Pensando…"});
+  running=new AbortController();$("go").textContent="Parar";
+  let error=null;
+  try{
+    await ask(agent,list,t=>{reply.content+=t;fill(box.firstChild,reply.content);$("msgs").scrollTop=1e9},running.signal);
+    if(!reply.content) error="A resposta veio vazia. Tente novamente.";
+  }catch(err){if(err.name!=="AbortError") error=err.message}
+  running=null;$("go").textContent="Enviar";
+  if(reply.content){list.push(reply);save()}
+  if(current===agent){
+    render();
+    if(error) bubble({role:"error",content:"⚠️ "+error}).classList.add("err");
+    $("msgs").scrollTop=1e9;
+  }
+};
+$("input").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches){e.preventDefault();if(!running)$("form").requestSubmit()}};
+
+function status(){$("status").textContent=key?"● Chave salva":"Conectar chave";$("status").classList.toggle("ok",!!key)}
+function cfg(){$("key").value=key;$("model").value=model;$("remember").checked=!!store.get("fox_key");document.body.classList.remove("open");$("cfg").showModal()}
+$("openCfg").onclick=$("status").onclick=cfg;
+$("save").onclick=()=>{key=$("key").value.trim();model=$("model").value.trim()||"gpt-6.2-sol";store.set("fox_model",model);$("remember").checked&&key?store.set("fox_key",key):store.del("fox_key");status();$("cfg").close()};
+$("forget").onclick=()=>{key="";$("key").value="";store.del("fox_key");status()};
+$("clear").onclick=()=>{if(confirm("Apagar todas as conversas?")){if(running)running.abort();history={};save();if(current)render();$("cfg").close()}};
+$("close").onclick=()=>$("cfg").close();
+$("menu").onclick=e=>{e.stopPropagation();document.body.classList.toggle("open")};
+document.querySelector("main").onclick=()=>document.body.classList.remove("open");
+
+[{id:"",icon:"🏠",name:"Painel"},...TEAM].forEach(a=>{
+  const b=el("button","nav",a.icon+" "+a.name);b.dataset.id=a.id;b.onclick=()=>open(a.id);$("nav").append(b);
+});
+TEAM.forEach(a=>{
+  const c=el("button","card");c.append(el("i",null,a.icon),el("strong",null,a.name),el("span",null,a.desc));
+  c.onclick=()=>open(a.id);$("grid").append(c);
+});
+status();open("");
+</script>
+</body>
+</html>
